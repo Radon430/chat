@@ -201,6 +201,48 @@ body{font-family:'Montserrat',sans-serif;background:var(--bg);color:var(--text);
 .pa.ghost{background:transparent;color:var(--text2);border:2px solid var(--text3);}.pa.ghost:hover{border-color:var(--text);color:var(--text);}
 .pa.danger{background:transparent;color:var(--err);border:2px solid rgba(233,20,41,.35);}.pa.danger:hover{background:rgba(233,20,41,.1);border-color:var(--err);}
 .pa.grn{background:transparent;color:var(--accent);border:2px solid rgba(29,185,84,.4);}.pa.grn:hover{background:rgba(29,185,84,.1);border-color:var(--accent);}
+
+body.light{
+  --bg:#f0f0f0;--sidebar:#ffffff;--surface:#ffffff;
+  --surface2:#e8e8e8;--surface3:#dedede;
+  --border:rgba(0,0,0,0.1);--text:#111;--text2:#444;--text3:#888;
+}
+body.light .msg.mine .bubble{background:#1db954;color:#000;}
+body.light .msg.theirs .bubble{background:#e0e0e0;color:#111;border-color:rgba(0,0,0,0.1);}
+body.light .dot{border-color:#fff;}
+body.light #msgInput{background:#e8e8e8;border-color:rgba(0,0,0,0.15);}
+body.light .chdr{background:rgba(255,255,255,0.9);}
+body.light .smsg{background:#e0e0e0;color:#555;}
+body.light .ibar{background:#fff;}
+
+
+.call-btns{display:flex;gap:6px;margin-left:auto;flex-shrink:0;}
+.cbtn{width:34px;height:34px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .15s;flex-shrink:0;}
+.cbtn.audio{background:rgba(29,185,84,.15);color:var(--accent);}
+.cbtn.audio:hover{background:rgba(29,185,84,.3);}
+.cbtn.video{background:rgba(80,155,245,.15);color:#509bf5;}
+.cbtn.video:hover{background:rgba(80,155,245,.3);}
+.call-screen{position:fixed;inset:0;background:rgba(0,0,0,.94);backdrop-filter:blur(20px);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:400;gap:16px;}
+.call-av{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;}
+@keyframes callPulse{0%,100%{box-shadow:0 0 0 0 rgba(29,185,84,.5);}50%{box-shadow:0 0 0 18px rgba(29,185,84,0);}}
+@keyframes callRing{0%,100%{opacity:1;}50%{opacity:.5;}}
+.call-nm{font-size:24px;font-weight:800;color:#fff;}
+.call-st{font-size:13px;color:#b3b3b3;letter-spacing:.04em;}
+.call-acts{display:flex;gap:28px;margin-top:8px;}
+.cact{width:68px;height:68px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:26px;transition:all .15s;}
+.cact:hover{transform:scale(1.08);}
+.cact.accept{background:#1db954;animation:callPulse 1.2s ease infinite;}
+.cact.decline,.cact.end{background:#e91429;}
+.cact.mute{background:#333;color:#fff;}
+.cact.mute.on{background:#e91429;}
+.video-screen{position:fixed;inset:0;background:#000;z-index:400;display:flex;flex-direction:column;}
+.vid-remote{flex:1;background:#111;display:flex;align-items:center;justify-content:center;position:relative;}
+.vid-remote video{width:100%;height:100%;object-fit:cover;}
+.vid-local{position:absolute;bottom:12px;right:12px;width:110px;height:82px;border-radius:10px;overflow:hidden;border:2px solid var(--accent);}
+.vid-local video{width:100%;height:100%;object-fit:cover;}
+.vid-controls{padding:14px 20px;display:flex;align-items:center;justify-content:center;gap:14px;background:rgba(0,0,0,.8);}
+.vid-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;}
+
 </style>
 </head>
 <body>
@@ -221,37 +263,60 @@ body{font-family:'Montserrat',sans-serif;background:var(--bg);color:var(--text);
   </div>
 </div>
 
-<!-- REGISTER -->
+<!-- AUTH MODAL (Login + Register) -->
 <div class="mo" id="AM" style="display:none">
   <div class="m">
-    <span class="mi">👤</span>
-    <h2 id="rT">Create Account</h2>
-    <p class="sub" id="rS">Fill in your profile</p>
-    <div class="avu" onclick="document.getElementById('aFR').click()">
-      <div class="ap" id="rAP">?</div><img class="ai" id="rAI" style="display:none"><div class="ao">📷</div>
+    <span class="mi">💬</span>
+    <!-- TABS -->
+    <div style="display:flex;background:var(--surface2);border-radius:var(--rp);padding:4px;margin-bottom:24px;gap:4px;">
+      <button id="tabLogin" onclick="switchAuthTab('login')" style="flex:1;padding:10px;border:none;border-radius:var(--rp);font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;background:var(--accent);color:#000;" id="tabLoginBtn">Войти</button>
+      <button id="tabReg" onclick="switchAuthTab('reg')" style="flex:1;padding:10px;border:none;border-radius:var(--rp);font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;background:transparent;color:var(--text2);">Создать аккаунт</button>
     </div>
-    <input type="file" id="aFR" accept="image/*" style="display:none" onchange="onAP(this,'r')">
-    <div class="fl" id="lUN">Username *</div>
-    <div class="f"><input type="text" id="aN" placeholder="nickname" maxlength="20" autocomplete="off" oninput="onNI()"><span class="fi" id="nFi"></span></div>
-    <div class="hint" id="nH"></div>
-    <div class="fl" id="lPH">Phone *</div>
-    <div class="pr">
-      <select id="pC"><option value="+998">🇺🇿 +998</option><option value="+7">🇷🇺 +7</option><option value="+380">🇺🇦 +380</option><option value="+375">🇧🇾 +375</option><option value="+1">🇺🇸 +1</option><option value="+44">🇬🇧 +44</option><option value="+49">🇩🇪 +49</option><option value="+90">🇹🇷 +90</option><option value="+971">🇦🇪 +971</option></select>
-      <input type="tel" id="pN" placeholder="901234567" maxlength="15" oninput="onPI()">
+
+    <!-- LOGIN PANEL -->
+    <div id="loginPanel">
+      <h2 id="lginT" style="margin-bottom:6px">Добро пожаловать!</h2>
+      <p class="sub" id="lginS">Введи имя и пароль</p>
+      <div class="fl" id="lLUN">Имя пользователя *</div>
+      <div class="f"><input type="text" id="lUN" placeholder="nickname" maxlength="20" autocomplete="off" oninput="valLogin()"></div>
+      <div style="margin-bottom:10px"></div>
+      <div class="fl" id="lLPW">Пароль *</div>
+      <div class="f"><input type="password" id="lPW" placeholder="Пароль" maxlength="40" autocomplete="current-password" oninput="valLogin()"><span class="fi eye" onclick="togLoginEye()">👁</span></div>
+      <div style="margin-bottom:14px"></div>
+      <button class="sbtn" id="loginBtn" onclick="doLogin()" disabled>Войти</button>
+      <div class="aerr" id="loginErr"></div>
     </div>
-    <div class="hint" id="pH"></div>
-    <div class="fl" id="lRN">Real Name</div>
-    <div class="f" style="margin-bottom:14px"><input type="text" id="aRN" placeholder="First Last" maxlength="40"></div>
-    <div class="fl" id="lBI">Bio</div>
-    <div class="f" style="margin-bottom:14px"><textarea id="aBIO" placeholder="About you..." maxlength="120"></textarea></div>
-    <div class="fl" id="lPW">Password *</div>
-    <div class="f"><input type="password" id="aPW" placeholder="Min 4 chars" maxlength="40" oninput="onPWI()"><span class="fi eye" id="eyeB" onclick="togEye()">👁</span></div>
-    <div class="hint" id="pwH"></div>
-    <div class="fl" id="lPW2">Repeat Password *</div>
-    <div class="f"><input type="password" id="aPW2" placeholder="Repeat" maxlength="40" oninput="onPW2I()"></div>
-    <div class="hint" id="pw2H"></div>
-    <button class="sbtn" id="aB" onclick="doReg()" disabled>Create Account</button>
-    <div class="aerr" id="aE"></div>
+
+    <!-- REGISTER PANEL -->
+    <div id="regPanel" style="display:none">
+      <h2 id="rT" style="margin-bottom:6px">Создать аккаунт</h2>
+      <p class="sub" id="rS">Заполни профиль</p>
+      <div class="avu" onclick="document.getElementById('aFR').click()">
+        <div class="ap" id="rAP">?</div><img class="ai" id="rAI" style="display:none"><div class="ao">📷</div>
+      </div>
+      <input type="file" id="aFR" accept="image/*" style="display:none" onchange="onAP(this,'r')">
+      <div class="fl" id="lUN">Имя пользователя *</div>
+      <div class="f"><input type="text" id="aN" placeholder="nickname" maxlength="20" autocomplete="off" oninput="onNI()"><span class="fi" id="nFi"></span></div>
+      <div class="hint" id="nH"></div>
+      <div class="fl" id="lPH">Номер телефона *</div>
+      <div class="pr">
+        <select id="pC"><option value="+998">🇺🇿 +998</option><option value="+7">🇷🇺 +7</option><option value="+380">🇺🇦 +380</option><option value="+375">🇧🇾 +375</option><option value="+1">🇺🇸 +1</option><option value="+44">🇬🇧 +44</option><option value="+49">🇩🇪 +49</option><option value="+90">🇹🇷 +90</option><option value="+971">🇦🇪 +971</option></select>
+        <input type="tel" id="pN" placeholder="901234567" maxlength="15" oninput="onPI()">
+      </div>
+      <div class="hint" id="pH"></div>
+      <div class="fl" id="lRN">Реальное имя</div>
+      <div class="f" style="margin-bottom:14px"><input type="text" id="aRN" placeholder="Имя Фамилия" maxlength="40"></div>
+      <div class="fl" id="lBI">Био</div>
+      <div class="f" style="margin-bottom:14px"><textarea id="aBIO" placeholder="О себе..." maxlength="120"></textarea></div>
+      <div class="fl" id="lPW">Пароль *</div>
+      <div class="f"><input type="password" id="aPW" placeholder="Минимум 4 символа" maxlength="40" oninput="onPWI()"><span class="fi eye" id="eyeB" onclick="togEye()">👁</span></div>
+      <div class="hint" id="pwH"></div>
+      <div class="fl" id="lPW2">Повтори пароль *</div>
+      <div class="f"><input type="password" id="aPW2" placeholder="Повтори" maxlength="40" oninput="onPW2I()"></div>
+      <div class="hint" id="pw2H"></div>
+      <button class="sbtn" id="aB" onclick="doReg()" disabled>Создать аккаунт</button>
+      <div class="aerr" id="aE"></div>
+    </div>
   </div>
 </div>
 
@@ -315,7 +380,9 @@ body{font-family:'Montserrat',sans-serif;background:var(--bg);color:var(--text);
     <div class="slogo">💬</div>
     <span class="sname" id="appN">Chat</span>
     <div id="sbAv" onclick="openMyP()"></div>
+    <button class="lbtn" id="themeBtn" onclick="toggleTheme()" title="Сменить тему">🌙</button>
     <button class="lbtn" onclick="openLP()">🌐</button>
+    <button class="lbtn" onclick="logoutUser()" title="Выйти" style="color:var(--err)">⏏</button>
   </div>
   <!-- TABS -->
   <div class="stabs">
@@ -361,6 +428,10 @@ body{font-family:'Montserrat',sans-serif;background:var(--bg);color:var(--text);
     <div class="chdr" id="CHB">
       <div id="hAW"></div>
       <div class="hi"><div class="hn" id="hN"></div><div class="hs" id="hS"></div></div>
+      <div class="call-btns" id="callBtns" style="display:none">
+        <button class="cbtn audio" onclick="startCall('audio')" title="Аудиозвонок">🎤</button>
+        <button class="cbtn video" onclick="startCall('video')" title="Видеозвонок">📹</button>
+      </div>
     </div>
     <div id="messages"></div>
     <div class="ibar">
@@ -415,8 +486,8 @@ async function boot(){
   const uid=localStorage.getItem(DK);
   if(uid){try{const sn=await getDoc(doc(db,'usernames',uid));if(sn.exists()){const u=sn.data();myName=u.name;myColor=u.color;myId=uid;myAv=u.avatar||'';myRN=u.realName||'';myBio=u.bio||'';myPh=u.phone||'';if(!lang){lang='en';localStorage.setItem(LK,'en');}applyT();document.getElementById('LS').style.display='none';initApp();return;}}catch(e){}}
   document.getElementById('LS').style.display='none';
-  if(!lang){setupLC(()=>document.getElementById('AM').style.display='flex');document.getElementById('LO').style.display='flex';}
-  else{applyT();document.getElementById('AM').style.display='flex';}
+  if(!lang){setupLC(()=>{document.getElementById('AM').style.display='flex';switchAuthTab('login');});document.getElementById('LO').style.display='flex';}
+  else{applyT();document.getElementById('AM').style.display='flex';switchAuthTab('login');}
 }
 boot();
 
@@ -430,6 +501,45 @@ function sh(id,tx,cls){const el=document.getElementById(id);if(el){el.textConten
 function val(){const n=document.getElementById('aN').value.trim(),ph=document.getElementById('pN').value.replace(/\D/g,''),pw=document.getElementById('aPW').value,p2=document.getElementById('aPW2').value;document.getElementById('aB').disabled=!(n.length>=2&&!document.getElementById('nH').className.includes('err')&&ph.length>=6&&pw.length>=4&&pw===p2);}
 window.togEye=()=>{const i=document.getElementById('aPW');i.type=i.type==='password'?'text':'password';document.getElementById('eyeB').textContent=i.type==='password'?'👁':'🙈';};
 
+// ── AUTH TAB SWITCHING ──
+window.switchAuthTab=(tab)=>{
+  const isLogin=tab==='login';
+  document.getElementById('loginPanel').style.display=isLogin?'block':'none';
+  document.getElementById('regPanel').style.display=isLogin?'none':'block';
+  document.getElementById('tabLogin').style.background=isLogin?'var(--accent)':'transparent';
+  document.getElementById('tabLogin').style.color=isLogin?'#000':'var(--text2)';
+  document.getElementById('tabReg').style.background=isLogin?'transparent':'var(--accent)';
+  document.getElementById('tabReg').style.color=isLogin?'var(--text2)':'#000';
+};
+
+window.togLoginEye=()=>{const i=document.getElementById('lPW');i.type=i.type==='password'?'text':'password';};
+
+window.valLogin=()=>{
+  const n=document.getElementById('lUN').value.trim();
+  const p=document.getElementById('lPW').value;
+  document.getElementById('loginBtn').disabled=!(n.length>=2&&p.length>=4);
+};
+
+window.doLogin=async()=>{
+  const name=document.getElementById('lUN').value.trim();
+  const pw=document.getElementById('lPW').value;
+  const btn=document.getElementById('loginBtn');
+  const errEl=document.getElementById('loginErr');
+  errEl.textContent='';
+  btn.disabled=true;btn.innerHTML=`<span class="spin"></span>${t.crt}`;
+  // Ищем пользователя по имени
+  const sn=await getDocs(query(collection(db,'usernames'),where('name_lower','==',name.toLowerCase())));
+  if(sn.empty){errEl.textContent='❌ '+(lang==='ru'?'Пользователь не найден':lang==='uz'?"Foydalanuvchi topilmadi":'User not found');btn.disabled=false;btn.textContent=lang==='ru'?'Войти':'Login';return;}
+  const u=sn.docs[0].data();
+  const pwH=await hp(pw);
+  if(u.passHash!==pwH){errEl.textContent='❌ '+(lang==='ru'?'Неверный пароль':lang==='uz'?"Noto'g'ri parol":'Wrong password');btn.disabled=false;btn.textContent=lang==='ru'?'Войти':'Login';return;}
+  // Успех — сохраняем на устройстве
+  localStorage.setItem(DK,u.uid);
+  myName=u.name;myColor=u.color;myId=u.uid;myAv=u.avatar||'';myRN=u.realName||'';myBio=u.bio||'';myPh=u.phone||'';
+  document.getElementById('AM').style.display='none';
+  initApp();
+};
+
 window.doReg=async()=>{
   const name=document.getElementById('aN').value.trim(),rn=document.getElementById('aRN').value.trim(),bio=document.getElementById('aBIO').value.trim(),pw=document.getElementById('aPW').value;
   const code=document.getElementById('pC').value,num=document.getElementById('pN').value.replace(/\D/g,''),ph=code+num;
@@ -440,6 +550,7 @@ window.doReg=async()=>{
   if(!ps.empty){document.getElementById('aE').textContent=t.phTaken;btn.disabled=false;btn.textContent=t.crBtn;return;}
   const pwH=await hp(pw),uid='u_'+Math.random().toString(36).slice(2,10),color=COLORS[Math.floor(Math.random()*COLORS.length)];
   await setDoc(doc(db,'usernames',uid),{name,name_lower:name.toLowerCase(),color,uid,passHash:pwH,realName:rn,bio,avatar:regAv,phone:ph});
+  // Сохраняем uid устройства для автовхода
   localStorage.setItem(DK,uid);myName=name;myColor=color;myId=uid;myAv=regAv;myRN=rn;myBio=bio;myPh=ph;
   document.getElementById('AM').style.display='none';initApp();
 };
@@ -555,14 +666,14 @@ async function initApp(){applyT();renderSbAv();await upPres();hbTimer=setInterva
   onSnapshot(collection(db,'presence'),sn=>{onlineU={};const now=Date.now();sn.forEach(d=>{const data=d.data();if((data.ts?.toMillis?.()||0)>now-40000)onlineU[d.id]=data;});refreshCL();updateHS();renderContactsList();});
   onSnapshot(collection(db,`users/${myId}/chats`),sn=>{sn.docChanges().forEach(c=>{if(c.type==='removed')delete chatMeta[c.doc.id];else chatMeta[c.doc.id]=c.doc.data();});refreshCL();});
   await loadContacts();
-  ready=true;msgInp.disabled=false;sndBtn.disabled=false;}
+  ready=true;msgInp.disabled=false;sndBtn.disabled=false;listenForCalls();}
 
 async function upPres(){await setDoc(doc(db,'presence',myId),{name:myName,color:myColor,avatar:myAv,realName:myRN,phone:myPh,ts:serverTimestamp(),uid:myId});}
 
 window.openGen=()=>{switchRoom('general',t.gen,'#1db954',null);document.getElementById('gBtn').classList.add('active');document.querySelectorAll('.ci').forEach(el=>el.classList.remove('active'));};
 window.openPrivChat=async(targetId,targetName,targetColor)=>{closeNC();closeAC();const chatId=[myId,targetId].sort().join('__');await setDoc(doc(db,`users/${myId}/chats/${chatId}`),{with:targetName,color:targetColor,withId:targetId});await setDoc(doc(db,`users/${targetId}/chats/${chatId}`),{with:myName,color:myColor,withId:myId});switchRoom(chatId,targetName,targetColor,targetId);document.getElementById('gBtn').classList.remove('active');document.querySelectorAll('.ci').forEach(el=>el.classList.remove('active'));document.querySelector(`[data-cid="${chatId}"]`)?.classList.add('active');switchTab('chats');};
 
-function switchRoom(roomId,name,color,targetUid){curRoom=roomId;curTarget=targetUid;msgEl.innerHTML='';msgEls={};document.getElementById('ES').style.display='none';document.getElementById('CA').style.display='flex';const u=targetUid?onlineU[targetUid]:null;const av=u?.avatar||'';const hw=document.getElementById('hAW');if(av)hw.innerHTML=`<img class="ha" src="${av}">`;else hw.innerHTML=`<div class="hap" style="background:${color}">${name[0]?.toUpperCase()||'?'}</div>`;document.getElementById('hN').textContent=name;document.getElementById('CHB').onclick=targetUid?()=>window.openUP(targetUid):null;updateHS();if(unsubMsg)unsubMsg();const cp=roomId==='general'?'messages':`chats/${roomId}/messages`;unsubMsg=onSnapshot(query(collection(db,cp),orderBy('ts','asc'),limit(100)),sn=>{sn.docChanges().forEach(c=>{if(c.type==='added')renderMsg(c.doc.data(),c.doc.id);if(c.type==='modified')updMsg(c.doc.data(),c.doc.id);if(c.type==='removed'){const el=msgEls[c.doc.id];if(el)el.remove();}});scrollD();});msgInp.disabled=false;sndBtn.disabled=false;msgInp.focus();}
+function switchRoom(roomId,name,color,targetUid){curRoom=roomId;curTarget=targetUid;msgEl.innerHTML='';msgEls={};document.getElementById('ES').style.display='none';document.getElementById('CA').style.display='flex';const u=targetUid?onlineU[targetUid]:null;const av=u?.avatar||'';const hw=document.getElementById('hAW');if(av)hw.innerHTML=`<img class="ha" src="${av}">`;else hw.innerHTML=`<div class="hap" style="background:${color}">${name[0]?.toUpperCase()||'?'}</div>`;document.getElementById('hN').textContent=name;updateCallBtns();document.getElementById('CHB').onclick=targetUid?()=>window.openUP(targetUid):null;updateHS();if(unsubMsg)unsubMsg();const cp=roomId==='general'?'messages':`chats/${roomId}/messages`;unsubMsg=onSnapshot(query(collection(db,cp),orderBy('ts','asc'),limit(100)),sn=>{sn.docChanges().forEach(c=>{if(c.type==='added')renderMsg(c.doc.data(),c.doc.id);if(c.type==='modified')updMsg(c.doc.data(),c.doc.id);if(c.type==='removed'){const el=msgEls[c.doc.id];if(el)el.remove();}});scrollD();});msgInp.disabled=false;sndBtn.disabled=false;msgInp.focus();}
 
 function updateHS(){if(!curRoom)return;const el=document.getElementById('hS');if(curRoom==='general'){el.textContent=`${t.onC} ${Object.keys(onlineU).length}`;el.className='hs';}else{const m=chatMeta[curRoom];if(!m)return;const u=Object.values(onlineU).find(u=>u.name===m.with);el.textContent=u?t.on:t.off;el.className='hs'+(u?' on':'');if(u?.avatar)document.getElementById('hAW').innerHTML=`<img class="ha" src="${u.avatar}">`;}}
 
@@ -593,10 +704,268 @@ window.delMsg=async(docId)=>{if(!confirm(t.del))return;const cp=curRoom==='gener
 function renderMsg(data,docId){if(data.type==='system'){const d=document.createElement('div');d.className='smsg';d.textContent=data.text;msgEl.appendChild(d);return;}const iM=data.author===myName,isDel=data.deleted;const d=document.createElement('div');d.className=`msg ${iM?'mine':'theirs'}`;const tm=data.ts?.toDate?data.ts.toDate().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';const auid=iM?myId:(Object.entries(onlineU).find(([,u])=>u.name===data.author)?.[0]||'');const av=data.avatar;const avH=av?`<img class="mav" src="${av}" onclick="window.openUP('${auid}')">`:`<div class="mavp" style="background:${data.color}" onclick="window.openUP('${auid}')">${data.author[0]?.toUpperCase()}</div>`;d.innerHTML=`${avH}<div class="mb">${!iM?`<div class="mauth">${esc(data.author)}</div>`:''}<div class="bw">${iM&&!isDel?`<button class="dbtn" onclick="delMsg('${docId}')">🗑</button>`:''}<div class="bubble${isDel?' del':''}">${esc(data.text)}</div></div><div class="mt">${tm}</div></div>`;msgEl.appendChild(d);msgEls[docId]=d;}
 function updMsg(data,docId){const el=msgEls[docId];if(!el)return;const b=el.querySelector('.bubble');if(b&&data.deleted){b.classList.add('del');b.textContent=t.deld;el.querySelector('.dbtn')?.remove();}}
 
+
+// ── ТЕМА ──
+const THEME_KEY='nx_theme';
+let isDark=localStorage.getItem(THEME_KEY)!=='light';
+function applyTheme(){
+  document.body.classList.toggle('light',!isDark);
+  const b=document.getElementById('themeBtn');
+  if(b){b.textContent=isDark?'🌙':'☀️';b.title=isDark?'Светлая тема':'Тёмная тема';}
+}
+window.toggleTheme=()=>{isDark=!isDark;localStorage.setItem(THEME_KEY,isDark?'dark':'light');applyTheme();};
+(()=>{isDark=localStorage.getItem(THEME_KEY)!=='light';applyTheme();})();
+
+// ── ВЫХОД ──
+window.logoutUser=async()=>{
+  const msg=lang==='ru'?'Выйти из аккаунта?':lang==='uz'?'Hisobdan chiqish?':'Log out?';
+  if(!confirm(msg))return;
+  if(hbTimer)clearInterval(hbTimer);
+  try{await deleteDoc(doc(db,'presence',myId));}catch(e){}
+  localStorage.removeItem(DK);
+  location.reload();
+};
+
+// ── ЗВОНКИ (WebRTC) ──
+const ICE={iceServers:[
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:stun1.l.google.com:19302'},
+  {urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
+  {urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'},
+  {urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}
+]};
+
+let pc=null,localStream=null,callType=null,callPeer=null,callDocId=null,unsubCall=null;
+let isMuted=false,isCamOff=false;
+
+function updateCallBtns(){
+  document.getElementById('callBtns').style.display=(curRoom&&curRoom!=='general')?'flex':'none';
+}
+
+function avHtml(u,size=96){
+  return u.avatar
+    ?`<img src="${u.avatar}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;border:3px solid var(--accent)">`
+    :`<div style="width:${size}px;height:${size}px;border-radius:50%;background:${u.color};display:flex;align-items:center;justify-content:center;font-size:${Math.round(size*.35)}px;font-weight:800">${u.name[0]?.toUpperCase()}</div>`;
+}
+
+window.startCall=async(type)=>{
+  if(!curTarget||curRoom==='general')return;
+  const peer=onlineU[curTarget];
+  if(!peer){alert(t.off+' — '+t.nou);return;}
+  callType=type;callPeer={uid:curTarget,name:peer.name,color:peer.color,avatar:peer.avatar||''};
+  try{
+    localStream=await navigator.mediaDevices.getUserMedia(type==='video'?{audio:true,video:true}:{audio:true});
+  }catch(e){alert('Нет доступа к микрофону'+(type==='video'?'/камере':''));return;}
+  pc=new RTCPeerConnection(ICE);
+  localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+  pc.onicecandidate=async e=>{if(e.candidate&&callDocId)await addDoc(collection(db,`calls/${callDocId}/co`),e.candidate.toJSON());};
+  pc.ontrack=e=>setRemoteStream(e.streams[0]);
+  pc.onconnectionstatechange=()=>{
+    if(pc.connectionState==='connected'){setCallStatus('✅ В звонке');startCallTimer();}
+    if(['disconnected','failed','closed'].includes(pc.connectionState))endCall();
+  };
+  const offer=await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  const ref=await addDoc(collection(db,'calls'),{from:myId,fromName:myName,fromColor:myColor,fromAvatar:myAv,to:curTarget,type,offer:{sdp:offer.sdp,type:offer.type},status:'calling',ts:serverTimestamp()});
+  callDocId=ref.id;
+  showCallUI(type,callPeer,'out');
+  unsubCall=onSnapshot(doc(db,'calls',callDocId),async sn=>{
+    const d=sn.data();if(!d)return;
+    if(d.status==='declined'){endCall();return;}
+    if(d.status==='answered'&&d.answer&&pc.signalingState!=='stable')await pc.setRemoteDescription(new RTCSessionDescription(d.answer));
+    if(d.status==='ended')endCall();
+  });
+  onSnapshot(collection(db,`calls/${callDocId}/ca`),sn=>{sn.docChanges().forEach(c=>{if(c.type==='added'&&pc?.remoteDescription)pc.addIceCandidate(new RTCIceCandidate(c.doc.data()));});});
+  setTimeout(()=>{if(pc&&pc.connectionState!=='connected'){updateDoc(doc(db,'calls',callDocId),{status:'ended'});endCall();}},30000);
+};
+
+window.acceptCall=async()=>{
+  stopRing();
+  const sn=await getDoc(doc(db,'calls',callDocId));if(!sn.exists())return;
+  const d=sn.data();
+  try{localStream=await navigator.mediaDevices.getUserMedia(callType==='video'?{audio:true,video:true}:{audio:true});}
+  catch(e){alert('Нет доступа к микрофону');declineCall();return;}
+  pc=new RTCPeerConnection(ICE);
+  localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+  if(callType==='video')document.getElementById('localVideo').srcObject=localStream;
+  pc.onicecandidate=async e=>{if(e.candidate&&callDocId)await addDoc(collection(db,`calls/${callDocId}/ca`),e.candidate.toJSON());};
+  pc.ontrack=e=>setRemoteStream(e.streams[0]);
+  pc.onconnectionstatechange=()=>{
+    if(pc.connectionState==='connected'){setCallStatus('✅ В звонке');startCallTimer();}
+    if(['disconnected','failed','closed'].includes(pc.connectionState))endCall();
+  };
+  await pc.setRemoteDescription(new RTCSessionDescription(d.offer));
+  const answer=await pc.createAnswer();
+  await pc.setLocalDescription(answer);
+  await updateDoc(doc(db,'calls',callDocId),{answer:{sdp:answer.sdp,type:answer.type},status:'answered'});
+  onSnapshot(collection(db,`calls/${callDocId}/co`),sn=>{sn.docChanges().forEach(c=>{if(c.type==='added'&&pc?.remoteDescription)pc.addIceCandidate(new RTCIceCandidate(c.doc.data()));});});
+  document.getElementById('incomingScreen').style.display='none';
+  showCallUI(callType,callPeer,'active');
+};
+
+window.declineCall=async()=>{
+  stopRing();
+  if(callDocId)await updateDoc(doc(db,'calls',callDocId),{status:'declined'});
+  cleanCall();document.getElementById('incomingScreen').style.display='none';
+};
+
+window.endCall=async()=>{
+  stopRing();
+  if(callDocId)try{await updateDoc(doc(db,'calls',callDocId),{status:'ended'});}catch(e){}
+  cleanCall();hideCallScreens();
+};
+
+function cleanCall(){
+  if(unsubCall){unsubCall();unsubCall=null;}
+  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
+  if(pc){pc.close();pc=null;}
+  callDocId=null;callPeer=null;callType=null;isMuted=false;isCamOff=false;
+  clearInterval(window._cTimer);
+}
+function hideCallScreens(){
+  ['incomingScreen','audioScreen','videoScreen'].forEach(id=>document.getElementById(id).style.display='none');
+}
+function setRemoteStream(stream){
+  if(callType==='video'){document.getElementById('remoteVideo').srcObject=stream;document.getElementById('vidPlaceholder').style.display='none';}
+  else document.getElementById('remoteAudio').srcObject=stream;
+}
+function setCallStatus(s){document.getElementById('audioSt').textContent=s;document.getElementById('videoSt').textContent=s;}
+function startCallTimer(){
+  let sec=0;clearInterval(window._cTimer);
+  window._cTimer=setInterval(()=>{sec++;const m=String(Math.floor(sec/60)).padStart(2,'0'),s=String(sec%60).padStart(2,'0');setCallStatus(`${m}:${s}`);},1000);
+}
+function showCallUI(type,peer,mode){
+  hideCallScreens();
+  const av=avHtml(peer);
+  if(mode==='incoming'){
+    document.getElementById('incomingAv').innerHTML=av;
+    document.getElementById('incomingNm').textContent=peer.name;
+    document.getElementById('incomingType').textContent=type==='video'?'📹 Видеозвонок':'🎤 Аудиозвонок';
+    document.getElementById('incomingScreen').style.display='flex';
+    startRing();return;
+  }
+  if(type==='video'){
+    document.getElementById('videoAv').innerHTML=av;
+    document.getElementById('videoNm').textContent=peer.name;
+    document.getElementById('videoSt').textContent=mode==='out'?'📞 Вызов...':'🔄 Соединение...';
+    if(localStream)document.getElementById('localVideo').srcObject=localStream;
+    document.getElementById('vidPlaceholder').style.display='flex';
+    document.getElementById('videoScreen').style.display='flex';
+  }else{
+    document.getElementById('audioAv').innerHTML=av;
+    document.getElementById('audioNm').textContent=peer.name;
+    document.getElementById('audioSt').textContent=mode==='out'?'📞 Вызов...':'🔄 Соединение...';
+    document.getElementById('audioScreen').style.display='flex';
+  }
+}
+
+window.toggleMute=()=>{
+  if(!localStream)return;isMuted=!isMuted;
+  localStream.getAudioTracks().forEach(t=>t.enabled=!isMuted);
+  const on=isMuted?'on':'';
+  document.getElementById('muteBtn').classList.toggle('on',isMuted);
+  document.getElementById('vidMuteBtn').classList.toggle('on',isMuted);
+  document.getElementById('muteBtn').textContent=isMuted?'🔇':'🎤';
+  document.getElementById('vidMuteBtn').textContent=isMuted?'🔇':'🎤';
+};
+window.toggleCam=()=>{
+  if(!localStream)return;isCamOff=!isCamOff;
+  localStream.getVideoTracks().forEach(t=>t.enabled=!isCamOff);
+  document.getElementById('vidCamBtn').classList.toggle('on',isCamOff);
+  document.getElementById('vidCamBtn').textContent=isCamOff?'🚫':'📹';
+};
+
+// Звук звонка
+let ringCtx=null,ringNodes=[];
+function startRing(){
+  try{
+    stopRing();ringCtx=new(window.AudioContext||window.webkitAudioContext)();
+    function beep(){
+      if(!ringCtx)return;
+      const o=ringCtx.createOscillator(),g=ringCtx.createGain();
+      o.connect(g);g.connect(ringCtx.destination);
+      o.frequency.setValueAtTime(880,ringCtx.currentTime);
+      o.frequency.setValueAtTime(660,ringCtx.currentTime+.15);
+      g.gain.setValueAtTime(.3,ringCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,ringCtx.currentTime+.3);
+      o.start(ringCtx.currentTime);o.stop(ringCtx.currentTime+.3);
+      ringNodes.push(o);
+    }
+    beep();window._ringInt=setInterval(beep,1200);
+  }catch(e){}
+}
+function stopRing(){
+  clearInterval(window._ringInt);
+  ringNodes.forEach(n=>{try{n.stop();}catch(e){}});
+  ringNodes=[];if(ringCtx){try{ringCtx.close();}catch(e){}ringCtx=null;}
+}
+
+// Слушаем входящие звонки
+function listenForCalls(){
+  onSnapshot(query(collection(db,'calls'),where('to','==',myId),where('status','==','calling')),sn=>{
+    sn.docChanges().forEach(c=>{
+      if(c.type==='added'){
+        if(pc)return;
+        const d=c.doc.data();
+        callDocId=c.doc.id;callType=d.type;
+        callPeer={uid:d.from,name:d.fromName,color:d.fromColor,avatar:d.fromAvatar||''};
+        showCallUI(callType,callPeer,'incoming');
+      }
+    });
+  });
+}
+
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const scrollD=()=>{msgEl.scrollTop=msgEl.scrollHeight;};
 msgInp.addEventListener('input',()=>{msgInp.style.height='auto';msgInp.style.height=Math.min(msgInp.scrollHeight,120)+'px';});
 msgInp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();window.sendMsg();}});
 </script>
+
+<!-- INCOMING CALL -->
+<div class="call-screen" id="incomingScreen" style="display:none">
+  <div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#b3b3b3" id="incomingTypeLabel">Входящий звонок</div>
+  <div class="call-av" id="incomingAv" style="margin:8px 0"></div>
+  <div class="call-nm" id="incomingNm"></div>
+  <div class="call-st" style="animation:callRing .8s ease infinite" id="incomingType"></div>
+  <div class="call-acts" style="gap:40px;margin-top:20px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+      <button class="cact decline" onclick="declineCall()">📵</button>
+      <span style="font-size:11px;color:#b3b3b3;font-weight:600">Отклонить</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+      <button class="cact accept" onclick="acceptCall()">📞</button>
+      <span style="font-size:11px;color:#1db954;font-weight:600">Принять</span>
+    </div>
+  </div>
+</div>
+<!-- AUDIO CALL -->
+<div class="call-screen" id="audioScreen" style="display:none">
+  <div class="call-av" id="audioAv"></div>
+  <div class="call-nm" id="audioNm"></div>
+  <div class="call-st" id="audioSt">Соединение...</div>
+  <div class="call-acts">
+    <button class="cact mute" id="muteBtn" onclick="toggleMute()">🎤</button>
+    <button class="cact end" onclick="endCall()">📵</button>
+  </div>
+  <audio id="remoteAudio" autoplay></audio>
+</div>
+<!-- VIDEO CALL -->
+<div class="video-screen" id="videoScreen" style="display:none">
+  <div class="vid-remote">
+    <video id="remoteVideo" autoplay playsinline></video>
+    <div class="vid-local"><video id="localVideo" autoplay playsinline muted></video></div>
+    <div class="vid-placeholder" id="vidPlaceholder">
+      <div class="call-av" id="videoAv"></div>
+      <div style="font-size:18px;font-weight:700;color:#fff" id="videoNm"></div>
+      <div style="font-size:13px;color:#b3b3b3" id="videoSt">Соединение...</div>
+    </div>
+  </div>
+  <div class="vid-controls">
+    <button class="cact mute" id="vidMuteBtn" onclick="toggleMute()">🎤</button>
+    <button class="cact mute" id="vidCamBtn" onclick="toggleCam()">📹</button>
+    <button class="cact end" onclick="endCall()">📵</button>
+  </div>
+</div>
+
 </body>
 </html>
